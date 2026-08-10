@@ -21,14 +21,44 @@
 #            docker images day12-agent:prod     # xem dung lượng
 # ═══════════════════════════════════════════════════════════════════
 
-FROM python:3.11
+FROM python:3.11-slim AS builder
 
 WORKDIR /app
 
+COPY requirements.txt ./
+RUN python -m pip install --no-cache-dir -r requirements.txt
+
 COPY . .
 
-RUN pip install -r requirements.txt
+FROM python:3.11-slim AS runtime
 
+WORKDIR /app
+
+RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
+
+COPY --from=builder /usr/local/lib/python3.11 /usr/local/lib/python3.11
+COPY --from=builder /usr/local/bin /usr/local/bin
+COPY --from=builder /app .
+
+ENV PORT=8000
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
+    CMD python -c "import os, urllib.request as u; u.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"8000\")}/health')" || exit 1
+
+USER appuser
+
+# Copy start script and use it as ENTRYPOINT so any command (including one
+# injected by Railway that contains a literal "$PORT") will be evaluated with
+# shell expansion before exec'ing.
+COPY --chown=appuser:appgroup start.sh /start.sh
+RUN chmod +x /start.sh
+
+# Install wrapper for uvicorn to ensure any literal "$PORT" gets expanded
+# and the real server is invoked via `python -m uvicorn`.
+COPY --chown=appuser:appgroup uvicorn-wrapper.sh /usr/local/bin/uvicorn
+RUN chmod +x /usr/local/bin/uvicorn
+
+ENTRYPOINT ["/start.sh"]
+# Default CMD: start uvicorn if no command is provided by the platform
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "${PORT}"]
