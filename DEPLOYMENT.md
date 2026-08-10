@@ -10,17 +10,17 @@
 
 | Mục | Nội dung |
 |-----|----------|
-| Họ và tên | (điền họ tên) |
-| Mã học viên | (điền mã học viên) |
-| Repo | (điền link repo DAY12-...) |
+| Họ và tên | Đoàn Minh Hiếu |
+| Mã học viên | 2A202601733 |
+| Repo | https://github.com/DoanHieu18/DAY12_2A202601733_DoanMinhHieu.git |
 
 ## Service
 
 | Mục | Nội dung |
 |-----|----------|
-| Public URL | https://TODO-thay-bang-url-that.up.railway.app |
-| Platform | Railway / Render / Cloud Run — (điền platform bạn dùng) |
-| Ngày deploy | (điền ngày) |
+| Public URL | https://redis-production-64c4.up.railway.app |
+| Platform | Railway |
+| Ngày deploy | 10/8/2026 |
 
 ## Biến Môi Trường Đã Set Trên Cloud
 
